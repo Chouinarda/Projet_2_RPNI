@@ -1,0 +1,22 @@
+{
+  "nom_liste": {
+    "label": "Nom de la liste",
+    "erreurs": {
+      "vide": "Entrez un nom pour la liste!",
+      "motif": "Minuscules, majuscules, caractères accentués, espace, guillemet simple, trait d'union et #. Maximum 25 caractères."
+    }
+  },
+  "couleurs": {
+    "label": "Sélectionnez une couleur",
+    "erreurs": {
+      "vide": "SVP associez une couleur à la liste!"
+    }
+  },
+  "retroactions": {
+    "liste": {
+      "ajouter": "La liste a été ajoutée.",
+      "modifier": "La liste a été modifiée.",
+      "supprimer": "La liste a été supprimée ainsi que tous les items de cette liste."
+    }
+  }
+}
