@@ -74,14 +74,14 @@ if ($strCodeOperation == "modifier") {
         $arrListe['couleur_id'] = 0;
     }
 
-    //validation nom (max 25 caracteres)
+    //validation nom
     if ($arrListe['nom'] == "") {
         $arrErreurs['nom_liste'] = $objMessages->nom_liste->erreurs->vide;
     } elseif (preg_match("/^[a-zA-ZÀ-ÿ0-9 '\-#]{1,25}$/u", $arrListe['nom']) == false) {
         $arrErreurs['nom_liste'] = $objMessages->nom_liste->erreurs->motif;
     }
 
-    //validation couleur
+//validation couleur
     if ($arrListe['couleur_id'] == 0) {
         $arrErreurs['couleurs'] = $objMessages->couleurs->erreurs->vide;
     }
@@ -90,19 +90,16 @@ if ($strCodeOperation == "modifier") {
         //requete modification liste
         $strRequete = "UPDATE t_liste SET nom_liste = :nom, id_couleur = :id_couleur WHERE id_liste = :id_liste AND id_utilisateur = :id_utilisateur";
 
-        try {
-            $pdosResultat = $pdoConnexion->prepare($strRequete);
-            $pdosResultat->bindValue(':nom', $arrListe['nom'], PDO::PARAM_STR);
-            $pdosResultat->bindValue(':id_couleur', $arrListe['couleur_id'], PDO::PARAM_INT);
-            $pdosResultat->bindValue(':id_liste', $arrListe['id'], PDO::PARAM_INT);
-            $pdosResultat->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
-            $pdosResultat->execute();
-            $pdosResultat->closeCursor();
-        } catch (PDOException $e) {
-            $strCodeErreur = $e->getCode();
-        }
+        $pdosResultat = $pdoConnexion->prepare($strRequete);
+        $pdosResultat->bindValue(':nom', $arrListe['nom'], PDO::PARAM_STR);
+        $pdosResultat->bindValue(':id_couleur', $arrListe['couleur_id'], PDO::PARAM_INT);
+        $pdosResultat->bindValue(':id_liste', $arrListe['id'], PDO::PARAM_INT);
+        $pdosResultat->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
+        $blnOk = $pdosResultat->execute();
+        $strCodeErreur = $pdosResultat->errorCode();
+        $pdosResultat->closeCursor();
 
-        if ($strCodeErreur == "00000") {
+        if ($blnOk == true && $strCodeErreur == "00000") {
             header('Location: index.php?confirme=modifier');
             exit();
         }
