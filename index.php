@@ -18,6 +18,53 @@ if (isset($_GET['id_item']) == true) {
 
 $strIdutilisateur = 1;
 
+
+$strRequeteListes = "SELECT t_liste.id_liste, t_liste.nom_liste, t_couleur.hexadecimale, COUNT(t_item.id_item) AS nb_items
+                     FROM t_liste
+                     INNER JOIN t_couleur ON t_liste.id_couleur = t_couleur.id_couleur
+                     LEFT JOIN t_item ON t_item.id_liste = t_liste.id_liste
+                     WHERE t_liste.id_utilisateur = :id_utilisateur
+                     GROUP BY t_liste.id_liste, t_liste.nom_liste, t_couleur.hexadecimale
+                     ORDER BY t_liste.nom_liste";
+
+$pdosListes = $pdoConnexion->prepare($strRequeteListes);
+$pdosListes->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
+$pdosListes->execute();
+
+$arrListes = array();
+while ($ligne = $pdosListes->fetch(PDO::FETCH_ASSOC)) {
+    $arrListes[] = $ligne;
+}
+$pdosListes->closeCursor();
+
+
+//suppression liste
+if (isset($_GET['btn_supprimer']) == true) {
+    $intIdListe = $_GET['id_liste'];
+
+    //suppression items de la liste
+    $strRequete = "DELETE FROM t_item
+                   WHERE id_liste = :id_liste
+                   AND id_liste IN (SELECT id_liste FROM t_liste WHERE id_utilisateur = :id_utilisateur)";
+    $pdosResultat = $pdoConnexion->prepare($strRequete);
+    $pdosResultat->bindValue(':id_liste', $intIdListe, PDO::PARAM_INT);
+    $pdosResultat->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
+    $pdosResultat->execute();
+    $pdosResultat->closeCursor();
+
+    //suppression liste
+    $strRequete = "DELETE FROM t_liste WHERE id_liste = :id_liste AND id_utilisateur = :id_utilisateur";
+    $pdosResultat = $pdoConnexion->prepare($strRequete);
+    $pdosResultat->bindValue(':id_liste', $intIdListe, PDO::PARAM_INT);
+    $pdosResultat->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
+    $pdosResultat->execute();
+    $pdosResultat->closeCursor();
+
+    header('Location: index.php');
+    exit();
+}
+
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -117,10 +164,68 @@ $strIdutilisateur = 1;
                 echo "</li>";
             }
             ?>
-            <!-- test -->
-            <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
-            <button class="main__button">Ajouter une liste</button>
-    </main>
+
+        </ul>
+
+        <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
+
+        <a class="main__button" href="ajouterListe.php">Ajouter une liste</a>
+
+        <ul class="listes">
+            <?php
+            foreach ($arrListes as $liste) {
+                $strCouleur = ltrim($liste['hexadecimale'], '#');
+                $intNbItems = $liste['nb_items'];
+                $strMotItem = "item";
+
+                if ($intNbItems > 1) {
+                    $strMotItem = "items";
+                }
+
+                echo "<li class='listes__item'>";
+
+                echo "<a class='listes__lien' href='consulterListe.php?id_liste=" . htmlspecialchars($liste['id_liste']) . "'>";
+
+                echo "<span class='listes__pastille' style='background-color: #" . htmlspecialchars($strCouleur) . ";'></span>";
+
+                echo "<span class='listes__nom'>" . htmlspecialchars($liste['nom_liste']) . "</span>";
+
+                echo "<span class='listes__nb-items'>" . $intNbItems . " " . $strMotItem . "</span>";
+
+                echo "</a>";
+
+                echo "<div class='listes__actions'>";
+
+                echo "<a class='listes__action' href='modifierListe.php?id_liste=" . htmlspecialchars($liste['id_liste']) . "'>Modifier</a>";
+
+                echo "<button type='button' class='listes__action btn-ouvrir-modale' data-id-liste='" . htmlspecialchars($liste['id_liste']) . "' data-nom-liste='" . htmlspecialchars($liste['nom_liste']) . "'>Supprimer</button>";
+
+                echo "</div>";
+
+                echo "</li>";
+            }
+
+            if (count($arrListes) == 0) {
+                echo "<li>Vous n'avez pas encore de liste.</li>";
+            }
+            ?>
+        </ul>
+</main>
+
+
+<!-- fenetre modale de suppression -->
+<dialog id="modaleSuppression" class="modale">
+    <p id="texteModale" class="modale__texte">Confirmer la suppression de cette liste et de ses items ?</p>
+
+    <form action="index.php" method="get" class="modale__form">
+        <input type="hidden" name="id_liste" id="inputIdListe" value="">
+
+        <button type="submit" name="btn_supprimer" value="1" class="modale__bouton modale__bouton--confirmer">Confirmer</button>
+
+        <button type="button" id="btnAnnulerModale" class="modale__bouton">Annuler</button>
+    </form>
+</dialog>
+
 
     <?php
     $strRequete = "SELECT id_item, item FROM t_item ORDER BY item";
