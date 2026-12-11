@@ -125,3 +125,83 @@ body {
         font-size: 5rem;
     }
 }
+
+/* test */
+
+.main {
+    padding: 0 16px 32px;
+}
+
+.echeances {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.echeances__item {
+    background-color: #d6cccc;
+    border-radius: 12px;
+}
+
+.echeances__lien {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: #1f1414;
+}
+
+.echeances__pastille {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #1f1414;
+    flex-shrink: 0;
+}
+
+.echeances__nom {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.95rem;
+}
+
+.echeances__delai {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.echeances__date {
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.echeances__icone {
+    width: 18px;
+    height: 18px;
+    color: #231111;
+    flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+    .echeances__nom {
+        font-size: 1.05rem;
+    }
+
+    .echeances__date {
+        font-size: 0.95rem;
+    }
+
+    .echeances__icone {
+        width: 20px;
+        height: 20px;
+    }
+}

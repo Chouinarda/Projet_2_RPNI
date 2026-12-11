@@ -23,14 +23,15 @@ $strIdutilisateur = 1;
 <html lang="fr">
 
 <head>
-<link rel="stylesheet" href="<?php echo $niveau; ?>assets/css/style.css">    <meta charset="UTF-8">
+    <link rel="stylesheet" href="<?php echo $niveau; ?>assets/css/style.css">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accueil</title>
 </head>
 
 <body class="body">
     <header class="header">
-        <figure class="contenant__logo" >
+        <figure class="contenant__logo">
             <p class="header__logo">Todooo</p>
         </figure>
         <form action="/recherche" method="get">
@@ -65,10 +66,60 @@ $strIdutilisateur = 1;
         </nav>
     </header>
     <main class="main">
-    <h1 class="main__title">Accueil</h1>
-    <h2 class="main__subtitle">Vos items à échéances</h2>
-    <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
-    <button class="main__button">Ajouter une liste</button>
+        <h1 class="main__title">Accueil</h1>
+        <h2 class="main__subtitle">Vos items à échéances</h2>
+        <?php
+        // Nombre d'échéances à afficher
+        $intNbEcheances = 5;
+
+        $strRequeteEcheances = "SELECT t_item.item, t_item.echeance, t_liste.id_liste, t_couleur.hexadecimale
+                        FROM t_item
+                        INNER JOIN t_liste ON t_item.id_liste = t_liste.id_liste
+                        INNER JOIN t_couleur ON t_liste.id_couleur = t_couleur.id_couleur
+                        WHERE t_liste.id_utilisateur = :id_utilisateur
+                        AND t_item.echeance IS NOT NULL
+                        AND t_item.est_complete = 0
+                        ORDER BY t_item.echeance DESC
+                        LIMIT :limite";
+
+        $pdosEcheances = $pdoConnexion->prepare($strRequeteEcheances);
+        $pdosEcheances->bindValue(':id_utilisateur', $strIdutilisateur, PDO::PARAM_INT);
+        $pdosEcheances->bindValue(':limite', $intNbEcheances, PDO::PARAM_INT);
+        $pdosEcheances->execute();
+
+        $arrEcheances = $pdosEcheances->fetchAll(PDO::FETCH_ASSOC);
+
+        $pdosEcheances->closeCursor();
+        ?>
+
+        <ul>
+            <?php
+            foreach ($arrEcheances as $item) {
+                echo "<li><a href='consulterListe.php?id_liste=" . htmlspecialchars($item['id_liste']) . "'>" . htmlspecialchars($item['item']) . "</a> - " . htmlspecialchars($item['echeance']) . " - #" . htmlspecialchars($item['hexadecimale']) . "</li>";
+            }
+            ?>
+        </ul>
+
+        <!-- test -->
+        <ul class="echeances">
+            <?php
+            foreach ($arrEcheances as $item) {
+                $couleur = ltrim($item['hexadecimale'], '#');
+                $date = substr($item['echeance'], 0, 10);
+
+                echo "<li class='echeances__item'>";
+                echo "<a class='echeances__lien' href='consulterListe.php?id_liste=" . $item['id_liste'] . "'>";
+                echo "<span class='echeances__pastille' style='background-color: #" . $couleur . ";'></span>";
+                echo "<span class='echeances__nom'>" . $item['item'] . "</span>";
+                echo "<span class='echeances__date'>" . $date . "</span>";
+                echo "<svg class='echeances__icone' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 11h-4V7h2v4h2v2z'/></svg>";
+                echo "</a>";
+                echo "</li>";
+            }
+            ?>
+            <!-- test -->
+            <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
+            <button class="main__button">Ajouter une liste</button>
     </main>
 
     <?php
