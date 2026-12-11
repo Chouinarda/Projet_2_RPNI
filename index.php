@@ -30,6 +30,7 @@ if (isset($_GET['id_item']) == true) {
 
 $strIdutilisateur = 1;
 
+$strNavActif = "Accueil";
 
 $strRequeteListes = "SELECT t_liste.id_liste, t_liste.nom_liste, t_couleur.hexadecimale, COUNT(t_item.id_item) AS nb_items
                      FROM t_liste
@@ -89,9 +90,7 @@ if (isset($_GET['btn_supprimer']) == true) {
 </head>
 
 <body class="body">
-    <header class="header">
-    <?php include($niveau . "inc/fragments/header.inc.php"); ?>
-    </header>
+        <?php include($niveau . "inc/fragments/header.inc.php"); ?>
     <main class="main">
         <h1 class="main__title">Accueil</h1>
         <?php
@@ -144,9 +143,10 @@ if (isset($_GET['btn_supprimer']) == true) {
 
         </ul>
 
-        <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
-
-        <a class="main__button" href="ajouterListe.php">Ajouter une liste</a>
+        <div class="listes-section__entete">
+            <h2 class="main__subtitle listes__title">Toutes vos listes</h2>
+            <a class="main__button" href="ajouterListe.php">Ajouter une liste</a>
+        </div>
 
         <ul class="listes">
             <?php
@@ -173,9 +173,21 @@ if (isset($_GET['btn_supprimer']) == true) {
 
                 echo "<div class='listes__actions'>";
 
-                echo "<a class='listes__action' href='modifierListe.php?id_liste=" . htmlspecialchars($liste['id_liste']) . "'>Modifier</a>";
+                echo "<a class='listes__action' href='modifierListe.php?id_liste=" . htmlspecialchars($liste['id_liste']) . "' title='Modifier la liste'>";
+            ?>
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                </svg>
+                <?php
+                echo "</a>";
 
-                echo "<button type='button' class='listes__action btn-ouvrir-modale' data-id-liste='" . htmlspecialchars($liste['id_liste']) . "' data-nom-liste='" . htmlspecialchars($liste['nom_liste']) . "'>Supprimer</button>";
+                echo "<button type='button' class='listes__action btn-ouvrir-modale' data-id-liste='" . htmlspecialchars($liste['id_liste']) . "' data-nom-liste='" . htmlspecialchars($liste['nom_liste']) . "' title='Supprimer la liste'>";
+                ?>
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                </svg>
+            <?php
+                echo "</button>";
 
                 echo "</div>";
 
